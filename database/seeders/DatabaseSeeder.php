@@ -15,20 +15,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        Member::query()->firstOrCreate([
-            'name' => 'Rizki Eka Prasetio',
-        ], [
-            'role' => 'Ketua tim',
-            'description' => 'Membangun struktur tampilan dan memastikan seluruh alur penggunaan tetap konsisten.',
-            'skills' => 'UI/UX, Frontend',
-        ]);
-
-        Member::query()->firstOrCreate([
-            'name' => 'Andi Agus Salim',
-        ], [
-            'role' => 'Pengembang',
-            'description' => 'Mengembangkan fitur interaktif dan menghubungkan tampilan dengan kebutuhan proyek.',
-            'skills' => 'JavaScript, Laravel',
-        ]);
+    
     }
 }
