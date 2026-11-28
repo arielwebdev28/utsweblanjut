@@ -31,6 +31,13 @@
     </nav>
 
     <main id="home" class="container-fluid px-3 px-lg-4 py-4">
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+        @endif
+
         <section class="row g-4 align-items-stretch mb-4">
             <div class="col-lg-8">
                 <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
@@ -96,55 +103,112 @@
             </div>
 
             <div class="row g-4">
+                @forelse ($members as $index => $member)
                 <div class="col-md-6">
-                    <article class="card border-0 shadow-sm rounded-4 h-100">
-                        <div class="bg-success-subtle rounded-top-4 position-relative overflow-hidden" style="height:230px;">
-                            <span class="position-absolute top-0 start-0 m-3 small fw-bold text-success-emphasis">01</span>
-                            <div class="position-absolute bottom-0 start-50 translate-middle-x rounded-top-pill bg-success d-flex align-items-end justify-content-center pb-4 shadow" style="width:180px;height:210px;">
-                                <span class="display-3 fw-bold text-white-50">R</span>
+                    <article class="card border-0 shadow-sm rounded-4 h-100" data-member-card tabindex="0" aria-label="Anggota {{ $member->name }}">
+                        @php
+                            $isEven = $index % 2 === 0;
+                            $initial = mb_strtoupper(mb_substr($member->name, 0, 1));
+                        @endphp
+                        <div class="{{ $isEven ? 'bg-success-subtle' : 'bg-info-subtle' }} rounded-top-4 position-relative overflow-hidden" style="height:230px;">
+                            <span class="position-absolute top-0 start-0 m-3 small fw-bold {{ $isEven ? 'text-success-emphasis' : 'text-info-emphasis' }}">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                            <div class="position-absolute bottom-0 start-50 translate-middle-x rounded-top-pill {{ $isEven ? 'bg-success' : 'bg-info' }} d-flex align-items-end justify-content-center pb-4 shadow" style="width:180px;height:210px;">
+                                <span class="display-3 fw-bold text-white-50">{{ $initial }}</span>
                             </div>
                         </div>
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-start">
                                 <div>
-                                    <p class="text-uppercase small text-secondary fw-bold mb-1">Ketua tim</p>
-                                    <h3 class="h5 fw-bold">Rizki Eka Prasetio</h3>
+                                    <p class="text-uppercase small text-secondary fw-bold mb-1">{{ $member->role }}</p>
+                                    <h3 class="h5 fw-bold">{{ $member->name }}</h3>
                                 </div>
-                                <button class="btn btn-outline-secondary rounded-circle" type="button" aria-label="Lihat profil Rizki Eka">↗</button>
+                                <form action="{{ route('members.destroy', $member) }}" method="POST" onsubmit="return confirm('Hapus anggota ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn btn-outline-danger rounded-circle" type="submit" aria-label="Hapus {{ $member->name }}">×</button>
+                                </form>
                             </div>
-                            <p class="text-secondary small">Membangun struktur tampilan dan memastikan seluruh alur penggunaan tetap konsisten.</p>
+                            <p class="text-secondary small">{{ $member->description ?: 'Anggota tim pengembang.' }}</p>
                             <div class="d-flex gap-2">
-                                <span class="badge rounded-pill text-secondary bg-light border">UI/UX</span>
-                                <span class="badge rounded-pill text-secondary bg-light border">Frontend</span>
+                                @foreach (collect(explode(',', (string) $member->skills))->map(fn (string $skill) => trim($skill))->filter() as $skill)
+                                    <span class="badge rounded-pill text-secondary bg-light border">{{ $skill }}</span>
+                                @endforeach
+                            </div>
+                            <div class="member-actions d-none mt-3 pt-3 border-top gap-2">
+                                <button class="btn btn-dark btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#editMemberModal{{ $member->id }}">Edit</button>
+                                <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#detailMemberModal{{ $member->id }}">Detail</button>
                             </div>
                         </div>
                     </article>
                 </div>
-
-                <div class="col-md-6">
-                    <article class="card border-0 shadow-sm rounded-4 h-100">
-                        <div class="bg-info-subtle rounded-top-4 position-relative overflow-hidden" style="height:230px;">
-                            <span class="position-absolute top-0 start-0 m-3 small fw-bold text-info-emphasis">02</span>
-                            <div class="position-absolute bottom-0 start-50 translate-middle-x rounded-top-pill bg-info d-flex align-items-end justify-content-center pb-4 shadow" style="width:180px;height:210px;">
-                                <span class="display-3 fw-bold text-white-50">A</span>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start">
+                <div class="modal fade" id="detailMemberModal{{ $member->id }}" tabindex="-1" aria-labelledby="detailMemberModalLabel{{ $member->id }}" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content rounded-4 border-0 shadow">
+                            <div class="modal-header border-0">
                                 <div>
-                                    <p class="text-uppercase small text-secondary fw-bold mb-1">Pengembang</p>
-                                    <h3 class="h5 fw-bold">Andi Agus Salim</h3>
+                                    <p class="text-uppercase small text-secondary fw-bold mb-1">Detail anggota</p>
+                                    <h2 class="modal-title h5 fw-bold" id="detailMemberModalLabel{{ $member->id }}">{{ $member->name }}</h2>
                                 </div>
-                                <button class="btn btn-outline-secondary rounded-circle" type="button" aria-label="Lihat profil Andi Agus">↗</button>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                             </div>
-                            <p class="text-secondary small">Mengembangkan fitur interaktif dan menghubungkan tampilan dengan kebutuhan proyek.</p>
-                            <div class="d-flex gap-2">
-                                <span class="badge rounded-pill text-secondary bg-light border">JavaScript</span>
-                                <span class="badge rounded-pill text-secondary bg-light border">Laravel</span>
+                            <div class="modal-body">
+                                <p class="small text-uppercase text-secondary fw-bold mb-1">Peran</p>
+                                <p>{{ $member->role }}</p>
+                                <p class="small text-uppercase text-secondary fw-bold mb-1">Deskripsi</p>
+                                <p>{{ $member->description ?: 'Belum ada deskripsi.' }}</p>
+                                <p class="small text-uppercase text-secondary fw-bold mb-1">Keahlian</p>
+                                <p class="mb-0">{{ $member->skills ?: 'Belum ada keahlian yang dicantumkan.' }}</p>
                             </div>
                         </div>
-                    </article>
+                    </div>
                 </div>
+                <div class="modal fade" id="editMemberModal{{ $member->id }}" tabindex="-1" aria-labelledby="editMemberModalLabel{{ $member->id }}" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content rounded-4 border-0 shadow">
+                            <div class="modal-header border-0 pb-0">
+                                <div>
+                                    <p class="text-uppercase small text-secondary fw-bold mb-1">Perbarui data tim</p>
+                                    <h2 class="modal-title h5 fw-bold" id="editMemberModalLabel{{ $member->id }}">Edit anggota</h2>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                            </div>
+                            <div class="modal-body">
+                                @if ($errors->any() && session('edit_member_id') === $member->id)
+                                    <div class="alert alert-danger small">Periksa kembali data yang dimasukkan.</div>
+                                @endif
+                                <form action="{{ route('members.update', $member) }}" method="POST">
+                                    @csrf
+                                    @method('PUT')
+                                    <input type="hidden" name="member_id" value="{{ $member->id }}">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold" for="editMemberName{{ $member->id }}">Nama lengkap</label>
+                                        <input class="form-control @if (session('edit_member_id') === $member->id) @error('name') is-invalid @enderror @endif" id="editMemberName{{ $member->id }}" name="name" value="{{ session('edit_member_id') === $member->id ? old('name', $member->name) : $member->name }}" type="text" required>
+                                        @if (session('edit_member_id') === $member->id) @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror @endif
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold" for="editMemberRole{{ $member->id }}">Peran</label>
+                                        <input class="form-control @if (session('edit_member_id') === $member->id) @error('role') is-invalid @enderror @endif" id="editMemberRole{{ $member->id }}" name="role" value="{{ session('edit_member_id') === $member->id ? old('role', $member->role) : $member->role }}" type="text" required>
+                                        @if (session('edit_member_id') === $member->id) @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror @endif
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold" for="editMemberDescription{{ $member->id }}">Deskripsi</label>
+                                        <textarea class="form-control" id="editMemberDescription{{ $member->id }}" name="description" rows="3">{{ session('edit_member_id') === $member->id ? old('description', $member->description) : $member->description }}</textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold" for="editMemberSkills{{ $member->id }}">Keahlian</label>
+                                        <input class="form-control" id="editMemberSkills{{ $member->id }}" name="skills" value="{{ session('edit_member_id') === $member->id ? old('skills', $member->skills) : $member->skills }}" type="text" placeholder="Contoh: UI/UX, Frontend">
+                                    </div>
+                                    <button class="btn btn-dark w-100" type="submit">Simpan perubahan</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @empty
+                    <div class="col-12">
+                        <div class="alert alert-light border rounded-4 mb-0">Belum ada anggota. Gunakan tombol Tambah untuk menambahkan anggota.</div>
+                    </div>
+                @endforelse
             </div>
         </section>
     </main>
@@ -171,14 +235,28 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body">
-                    <form>
+                    @if ($errors->any() && !session('edit_member_id'))
+                        <div class="alert alert-danger small">Periksa kembali data yang dimasukkan.</div>
+                    @endif
+                    <form action="{{ route('members.store') }}" method="POST">
+                        @csrf
                         <div class="mb-3">
                             <label class="form-label small fw-bold" for="memberName">Nama lengkap</label>
-                            <input class="form-control" id="memberName" type="text" placeholder="Contoh: Nama Mahasiswa" required>
+                            <input class="form-control @error('name') is-invalid @enderror" id="memberName" name="name" value="{{ old('name') }}" type="text" placeholder="Contoh: Nama Mahasiswa" required>
+                            @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="mb-3">
                             <label class="form-label small fw-bold" for="memberRole">Peran</label>
-                            <input class="form-control" id="memberRole" type="text" placeholder="Contoh: Frontend" required>
+                            <input class="form-control @error('role') is-invalid @enderror" id="memberRole" name="role" value="{{ old('role') }}" type="text" placeholder="Contoh: Frontend" required>
+                            @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="memberDescription">Deskripsi</label>
+                            <textarea class="form-control" id="memberDescription" name="description" rows="3" placeholder="Contoh: Bertanggung jawab pada tampilan">{{ old('description') }}</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="memberSkills">Keahlian</label>
+                            <input class="form-control" id="memberSkills" name="skills" value="{{ old('skills') }}" type="text" placeholder="Contoh: UI/UX, Frontend">
                         </div>
                         <button class="btn btn-dark w-100" type="submit">Tambahkan anggota</button>
                     </form>
@@ -188,5 +266,37 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll('[data-member-card]').forEach((card) => {
+            const toggleActions = () => {
+                const actions = card.querySelector('.member-actions');
+                actions.classList.toggle('d-none');
+                actions.classList.toggle('d-flex');
+            };
+
+            card.addEventListener('click', (event) => {
+                if (!event.target.closest('button, a, form, input, textarea, select')) {
+                    toggleActions();
+                }
+            });
+
+            card.addEventListener('keydown', (event) => {
+                if ((event.key === 'Enter' || event.key === ' ') && event.target === card) {
+                    event.preventDefault();
+                    toggleActions();
+                }
+            });
+        });
+    </script>
+    @if (session('edit_member_id'))
+        <script>
+            new bootstrap.Modal(document.getElementById('editMemberModal{{ session('edit_member_id') }}')).show();
+        </script>
+    @endif
+    @if ($errors->any() && !session('edit_member_id'))
+        <script>
+            new bootstrap.Modal(document.getElementById('memberModal')).show();
+        </script>
+    @endif
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use App\Models\Member;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,11 +15,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        Member::query()->firstOrCreate([
+            'name' => 'Rizki Eka Prasetio',
+        ], [
+            'role' => 'Ketua tim',
+            'description' => 'Membangun struktur tampilan dan memastikan seluruh alur penggunaan tetap konsisten.',
+            'skills' => 'UI/UX, Frontend',
+        ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        Member::query()->firstOrCreate([
+            'name' => 'Andi Agus Salim',
+        ], [
+            'role' => 'Pengembang',
+            'description' => 'Mengembangkan fitur interaktif dan menghubungkan tampilan dengan kebutuhan proyek.',
+            'skills' => 'JavaScript, Laravel',
         ]);
     }
 }
