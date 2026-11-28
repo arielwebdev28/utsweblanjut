@@ -65,7 +65,7 @@ class MemberFeatureTest extends TestCase
         Storage::disk('public')->assertExists($member->photo_path);
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('/storage/'.$member->photo_path, false);
+            ->assertSee(Storage::disk('public')->url($member->photo_path), false);
     }
 
     public function test_member_cannot_be_added_with_a_non_image_file(): void

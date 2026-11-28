@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Biodata anggota tim UTS Pemrograman Web">
     <title>UTS Pem Web - Biodata Tim</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-white">
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
